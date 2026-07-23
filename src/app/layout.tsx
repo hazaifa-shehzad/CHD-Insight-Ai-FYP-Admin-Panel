@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   },
   description:
     "Premium Clinical Intelligence administration for CHD Insight AI.",
+  icons: {
+    icon: "/logo-icon.png",
+    shortcut: "/logo-icon.png",
+    apple: "/logo-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

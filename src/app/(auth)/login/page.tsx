@@ -88,7 +88,7 @@ export default function LoginPage() {
               id="email"
               type="email"
               autoComplete="email"
-              className="clinical-input pl-10"
+              className="clinical-input clinical-input-icon-start"
               placeholder="admin@chdinsight.ai"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "email-error" : undefined}
@@ -109,7 +109,7 @@ export default function LoginPage() {
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              className="clinical-input px-10"
+              className="clinical-input clinical-input-icon-both"
               placeholder="Enter your password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "password-error" : undefined}

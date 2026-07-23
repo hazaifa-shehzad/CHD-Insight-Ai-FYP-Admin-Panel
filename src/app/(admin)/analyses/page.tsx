@@ -125,7 +125,7 @@ export default function AnalysesPage() {
         <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] p-4 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1 lg:max-w-lg">
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input pl-10" placeholder="Search analysis, case, patient, doctor, or result" aria-label="Search analyses" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search analysis, case, patient, doctor, or result" aria-label="Search analyses" />
           </div>
           <select value={status} onChange={(event) => setStatus(event.target.value as "all" | AnalysisStatus)} className="clinical-input lg:w-44" aria-label="Filter analysis status">
             <option value="all">All statuses</option><option value="Queued">Queued</option><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Failed">Failed</option>

@@ -2,8 +2,9 @@
 
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { FiActivity, FiHeart, FiMoon, FiSun } from "react-icons/fi";
+import { FiMoon, FiSun } from "react-icons/fi";
 
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 
 function AuthThemeToggle() {
@@ -38,17 +39,12 @@ export default function AuthLayout({ children }: Readonly<{ children: React.Reac
       <div className="pointer-events-none absolute -bottom-48 -right-32 size-[34rem] rounded-full bg-[hsl(var(--chart-3)/0.1)] blur-3xl" />
 
       <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link href="/login" className="flex items-center gap-3" aria-label="CHD Insight AI Admin login">
-          <span className="relative flex size-11 items-center justify-center rounded-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.2)]">
-            <FiHeart className="size-5" aria-hidden="true" />
-            <FiActivity className="absolute size-7 opacity-70" aria-hidden="true" />
-          </span>
-          <span>
-            <span className="block text-sm font-extrabold tracking-tight">CHD Insight AI</span>
-            <span className="block text-[0.66rem] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">
-              Clinical Administration
-            </span>
-          </span>
+        <Link href="/login" className="block" aria-label="CHD Insight AI Admin login">
+          <BrandLogo
+            src="/logo-brand-dark-v2.png"
+            className="w-[min(14rem,68vw)] drop-shadow-sm"
+            eager
+          />
         </Link>
         <AuthThemeToggle />
       </header>

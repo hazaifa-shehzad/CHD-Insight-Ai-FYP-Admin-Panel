@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { FiLogOut } from "react-icons/fi";
 
@@ -9,6 +8,7 @@ import {
   SidebarNavigation,
   type AdminNavigationItem,
 } from "@/components/layout/sidebar-navigation";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button, cn } from "@/components/ui/button";
 import {
   Tooltip,
@@ -28,7 +28,7 @@ export interface AdminSidebarProps {
 export function AdminSidebar({
   navigation,
   collapsed = false,
-  logoSrc = "/logo.svg",
+  logoSrc = "/logo-brand-dark-v2.png",
   onLogout,
   onNavigate,
   className,
@@ -52,26 +52,12 @@ export function AdminSidebar({
           className="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
           onClick={onNavigate}
         >
-          <span className="relative size-10 shrink-0 overflow-hidden rounded-xl bg-primary/10">
-            <Image
-              src={logoSrc}
-              alt="CHD Insight AI"
-              fill
-              sizes="40px"
-              className="object-contain p-1"
-              priority
-            />
-          </span>
-          {!collapsed ? (
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-bold tracking-tight text-foreground">
-                CHD Insight AI
-              </span>
-              <span className="block truncate text-xs text-muted-foreground">
-                Admin Console
-              </span>
-            </span>
-          ) : null}
+          <BrandLogo
+            src={logoSrc}
+            compact={collapsed}
+            className={collapsed ? "size-10" : "w-52"}
+            eager
+          />
         </Link>
       </div>
 

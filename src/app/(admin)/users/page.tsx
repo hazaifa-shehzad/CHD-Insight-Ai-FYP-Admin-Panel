@@ -60,6 +60,42 @@ const demoUsers: AdminUser[] = [
   { id: "USR-008", name: "Dr. Maryam Shah", email: "maryam.shah@clinic.pk", role: "Doctor", status: "Pending", organization: "Prenatal Diagnostics", lastActive: "Never", createdAt: "2026-07-21" },
 ];
 
+const DEMO_USERS_STORAGE_KEY = "chd-admin-demo-users";
+
+function readDemoUsers(): AdminUser[] {
+  const stored = window.localStorage.getItem(DEMO_USERS_STORAGE_KEY);
+
+  if (stored) {
+    try {
+      const parsed: unknown = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        return parsed as AdminUser[];
+      }
+    } catch {
+      // Replace corrupted demo data with a fresh seed below.
+    }
+  }
+
+  const seededUsers = demoUsers.map((user) => ({ ...user }));
+  window.localStorage.setItem(
+    DEMO_USERS_STORAGE_KEY,
+    JSON.stringify(seededUsers),
+  );
+  return seededUsers;
+}
+
+function writeDemoUsers(users: AdminUser[]) {
+  window.localStorage.setItem(DEMO_USERS_STORAGE_KEY, JSON.stringify(users));
+}
+
+function updateDemoUsers(
+  updater: (current: AdminUser[]) => AdminUser[],
+): AdminUser[] {
+  const updated = updater(readDemoUsers());
+  writeDemoUsers(updated);
+  return updated;
+}
+
 const userSchema = z.object({
   name: z.string().trim().min(3, "Enter the user’s full name."),
   email: z.string().trim().email("Enter a valid email address."),
@@ -86,7 +122,10 @@ function statusClass(status: UserStatus) {
 
 async function fetchUsers(): Promise<AdminUser[]> {
   const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) return new Promise((resolve) => window.setTimeout(() => resolve(demoUsers), 400));
+  if (!apiBase) {
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 400));
+    return readDemoUsers();
+  }
   const response = await axios.get<AdminUser[]>(`${apiBase}/api/v1/admin/users`, { withCredentials: true });
   return response.data;
 }
@@ -211,19 +250,27 @@ export default function UsersPage() {
           : await axios.post<AdminUser>(`${apiBase}/api/v1/admin/users`, values, { withCredentials: true });
         return response.data;
       }
-      return {
+      const saved = {
         id: user?.id ?? `USR-${String(Date.now()).slice(-5)}`,
         ...values,
         lastActive: user?.lastActive ?? "Never",
         createdAt: user?.createdAt ?? new Date().toISOString().slice(0, 10),
       };
-    },
-    onSuccess: (saved) => {
-      queryClient.setQueryData<AdminUser[]>(["admin-users"], (current = []) => {
-        const exists = current.some((user) => user.id === saved.id);
-        return exists ? current.map((user) => user.id === saved.id ? saved : user) : [saved, ...current];
+      updateDemoUsers((current) => {
+        const exists = current.some((entry) => entry.id === saved.id);
+        return exists
+          ? current.map((entry) => entry.id === saved.id ? saved : entry)
+          : [saved, ...current];
       });
-      toast.success(editingUser ? "User updated successfully." : "User created successfully.");
+      return saved;
+    },
+    onSuccess: async (saved, { user }) => {
+      queryClient.setQueryData<AdminUser[]>(["admin-users"], (current = []) => {
+        const exists = current.some((entry) => entry.id === saved.id);
+        return exists ? current.map((entry) => entry.id === saved.id ? saved : entry) : [saved, ...current];
+      });
+      await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      toast.success(user ? "User updated successfully." : "User created successfully.");
       setDialogOpen(false);
       setEditingUser(null);
     },
@@ -242,10 +289,17 @@ export default function UsersPage() {
         const response = await axios.patch<AdminUser>(`${apiBase}/api/v1/admin/users/${user.id}/status`, { status: nextStatus }, { withCredentials: true });
         return response.data;
       }
-      return { ...user, status: nextStatus };
+      const updated = { ...user, status: nextStatus };
+      updateDemoUsers((current) =>
+        current.map((entry) =>
+          entry.id === updated.id ? updated : entry,
+        ),
+      );
+      return updated;
     },
-    onSuccess: (updated) => {
+    onSuccess: async (updated) => {
       queryClient.setQueryData<AdminUser[]>(["admin-users"], (current = []) => current.map((user) => user.id === updated.id ? updated : user));
+      await queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       toast.success(updated.status === "Suspended" ? "User access suspended." : "User access restored.");
     },
     onError: () => toast.error("Unable to update user access."),
@@ -365,7 +419,7 @@ export default function UsersPage() {
         <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] p-4 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1 lg:max-w-md">
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input pl-10" placeholder="Search name, email, ID, or organization" aria-label="Search users" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search name, email, ID, or organization" aria-label="Search users" />
           </div>
           <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input lg:w-44" aria-label="Filter by role">
             <option value="all">All roles</option>

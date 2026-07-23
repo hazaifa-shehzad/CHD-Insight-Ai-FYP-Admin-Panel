@@ -170,6 +170,15 @@ textarea:focus-visible {
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
+.clinical-input-icon-start {
+  padding-left: 2.75rem;
+}
+
+.clinical-input-icon-both {
+  padding-right: 3rem;
+  padding-left: 2.75rem;
+}
+
 .clinical-input::placeholder {
   color: hsl(var(--muted-foreground));
 }

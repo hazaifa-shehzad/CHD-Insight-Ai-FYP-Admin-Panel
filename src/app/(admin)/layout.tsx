@@ -16,7 +16,6 @@ import {
   FiChevronRight,
   FiCpu,
   FiFileText,
-  FiHeart,
   FiHome,
   FiLogOut,
   FiMenu,
@@ -32,6 +31,7 @@ import {
 import { toast } from "sonner";
 import { twMerge } from "tailwind-merge";
 
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 
 const navigation = [
@@ -89,15 +89,12 @@ function cn(...inputs: ClassValue[]) {
 
 function Brand() {
   return (
-    <Link href="/dashboard" className="flex min-w-0 items-center gap-3" aria-label="CHD Insight AI dashboard">
-      <span className="relative flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-lg shadow-[hsl(var(--primary)/0.22)]">
-        <FiHeart className="size-5" aria-hidden="true" />
-        <FiActivity className="absolute size-7 opacity-70" aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-extrabold tracking-tight text-[hsl(var(--sidebar-foreground))]">CHD Insight AI</span>
-        <span className="block truncate text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[hsl(var(--sidebar-foreground)/0.58)]">MVP Administration</span>
-      </span>
+    <Link href="/dashboard" className="block w-full" aria-label="CHD Insight AI dashboard">
+      <BrandLogo
+        src="/logo-brand-light-v2.png"
+        className="w-full drop-shadow-sm"
+        eager
+      />
     </Link>
   );
 }

@@ -121,7 +121,7 @@ export default function CasesPage() {
         <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] p-4 md:flex-row md:items-center">
           <div className="relative flex-1 md:max-w-lg">
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
-            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input pl-10" placeholder="Search case, patient code, doctor, or organization" aria-label="Search cases" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search case, patient code, doctor, or organization" aria-label="Search cases" />
           </div>
           <select value={status} onChange={(event) => setStatus(event.target.value as "all" | CaseStatus)} className="clinical-input md:w-48" aria-label="Filter case status">
             <option value="all">All statuses</option>
