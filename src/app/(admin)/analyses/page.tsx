@@ -10,7 +10,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -23,45 +22,18 @@ import {
   FiRefreshCw,
   FiSearch,
 } from "react-icons/fi";
-
-type AnalysisStatus = "Queued" | "Processing" | "Completed" | "Failed";
-type ReviewStatus = "Pending" | "Reviewed";
-
-type AnalysisRow = {
-  id: string;
-  caseId: string;
-  patientCode: string;
-  doctor: string;
-  status: AnalysisStatus;
-  reviewStatus: ReviewStatus;
-  prediction: string | null;
-  confidence: number | null;
-  modelVersion: string;
-  completedAt: string | null;
-};
-
-const demoAnalyses: AnalysisRow[] = [
-  { id: "AN-2407-018", caseId: "CHD-2407-142", patientCode: "PT-2B70", doctor: "Dr. Bilal Ahmed", status: "Completed", reviewStatus: "Pending", prediction: "Tetralogy of Fallot", confidence: 0.918, modelVersion: "MVP-1.0.0", completedAt: "2026-07-23T17:47:00+05:00" },
-  { id: "AN-2407-017", caseId: "CHD-2407-143", patientCode: "PT-8F31", doctor: "Dr. Ayesha Rahman", status: "Processing", reviewStatus: "Pending", prediction: null, confidence: null, modelVersion: "MVP-1.0.0", completedAt: null },
-  { id: "AN-2407-016", caseId: "CHD-2407-139", patientCode: "PT-4C83", doctor: "Dr. Hamza Ali", status: "Completed", reviewStatus: "Reviewed", prediction: "Non-CHD", confidence: 0.873, modelVersion: "MVP-1.0.0", completedAt: "2026-07-23T14:18:00+05:00" },
-  { id: "AN-2407-015", caseId: "CHD-2407-138", patientCode: "PT-A029", doctor: "Dr. Sara Khan", status: "Failed", reviewStatus: "Pending", prediction: null, confidence: null, modelVersion: "MVP-1.0.0", completedAt: null },
-  { id: "AN-2407-014", caseId: "CHD-2407-137", patientCode: "PT-5E11", doctor: "Dr. Bilal Ahmed", status: "Completed", reviewStatus: "Reviewed", prediction: "Ventricular Septal Defect", confidence: 0.846, modelVersion: "MVP-1.0.0", completedAt: "2026-07-23T12:14:00+05:00" },
-  { id: "AN-2407-013", caseId: "CHD-2407-136", patientCode: "PT-7D55", doctor: "Dr. Ayesha Rahman", status: "Completed", reviewStatus: "Reviewed", prediction: "Non-CHD", confidence: 0.932, modelVersion: "MVP-1.0.0", completedAt: "2026-07-22T18:47:00+05:00" },
-  { id: "AN-2407-012", caseId: "CHD-2407-135", patientCode: "PT-0F42", doctor: "Dr. Bilal Ahmed", status: "Completed", reviewStatus: "Pending", prediction: "Atrial Septal Defect", confidence: 0.791, modelVersion: "MVP-1.0.0", completedAt: "2026-07-22T17:20:00+05:00" },
-  { id: "AN-2407-011", caseId: "CHD-2407-134", patientCode: "PT-D247", doctor: "Dr. Maryam Shah", status: "Queued", reviewStatus: "Pending", prediction: null, confidence: null, modelVersion: "MVP-1.0.0", completedAt: null },
-];
+import { AnalysisStatus, FeedbackAdminStatus, type MonitoredAnalysis } from "@/domain/admin-contracts";
+import { apiClient } from "@/lib/api/api-client";
 
 function statusClass(status: AnalysisStatus) {
-  if (status === "Completed") return "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]";
-  if (status === "Failed") return "bg-[hsl(var(--destructive)/0.1)] text-[hsl(var(--destructive))]";
-  if (status === "Processing") return "bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]";
+  if (status === AnalysisStatus.COMPLETED) return "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]";
+  if (status === AnalysisStatus.FAILED) return "bg-[hsl(var(--destructive)/0.1)] text-[hsl(var(--destructive))]";
+  if (status === AnalysisStatus.PROCESSING) return "bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]";
   return "bg-[hsl(var(--warning)/0.14)] text-[hsl(var(--warning))]";
 }
 
-async function fetchAnalyses(): Promise<AnalysisRow[]> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) return new Promise((resolve) => window.setTimeout(() => resolve(demoAnalyses), 420));
-  const response = await axios.get<AnalysisRow[]>(`${apiBase}/api/v1/admin/analyses`, { withCredentials: true });
+async function fetchAnalyses(): Promise<MonitoredAnalysis[]> {
+  const response = await apiClient.get<MonitoredAnalysis[]>("/admin/analyses");
   return response.data;
 }
 
@@ -69,24 +41,23 @@ export default function AnalysesPage() {
   const [sorting, setSorting] = useState<SortingState>([{ id: "completedAt", desc: true }]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"all" | AnalysisStatus>("all");
-  const [review, setReview] = useState<"all" | ReviewStatus>("all");
+  const [review, setReview] = useState<"all" | FeedbackAdminStatus>("all");
   const query = useQuery({ queryKey: ["admin-analyses"], queryFn: fetchAnalyses });
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return (query.data ?? []).filter((item) => {
-      const matchesSearch = !term || [item.id, item.caseId, item.patientCode, item.doctor, item.prediction ?? ""].some((value) => value.toLowerCase().includes(term));
-      return matchesSearch && (status === "all" || item.status === status) && (review === "all" || item.reviewStatus === review);
+      const matchesSearch = !term || [item.id, item.caseId, item.submittedBy.fullName, item.result?.result ?? ""].some((value) => value.toLowerCase().includes(term));
+      return matchesSearch && (status === "all" || item.status === status) && (review === "all" || item.feedbackStatus === review);
     });
   }, [query.data, review, search, status]);
 
-  const columns = useMemo<ColumnDef<AnalysisRow>[]>(() => [
+  const columns = useMemo<ColumnDef<MonitoredAnalysis>[]>(() => [
     { accessorKey: "id", header: "Analysis", cell: ({ row }) => <div className="min-w-36"><Link href={`/analyses/${row.original.id}`} className="font-extrabold text-[hsl(var(--primary))] hover:underline">{row.original.id}</Link><p className="mt-0.5 text-xs text-[hsl(var(--muted-foreground))]">{row.original.caseId}</p></div> },
-    { accessorKey: "patientCode", header: "Patient code", cell: ({ getValue }) => <span className="font-mono text-xs font-bold">{getValue<string>()}</span> },
-    { accessorKey: "doctor", header: "Doctor", cell: ({ getValue }) => <span className="min-w-44 text-sm font-bold">{getValue<string>()}</span> },
-    { accessorKey: "status", header: "Status", cell: ({ getValue }) => <span className={`clinical-badge ${statusClass(getValue<AnalysisStatus>())}`}><span className="size-1.5 rounded-full bg-current" />{getValue<AnalysisStatus>()}</span> },
-    { accessorKey: "prediction", header: "Read-only result", cell: ({ row }) => <div className="min-w-48"><p className="text-sm font-extrabold">{row.original.prediction ?? "Not available"}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{row.original.confidence === null ? "Processing required" : `${(row.original.confidence * 100).toFixed(1)}% confidence`}</p></div> },
-    { accessorKey: "reviewStatus", header: "Doctor review", cell: ({ getValue }) => <span className={`clinical-badge ${getValue<ReviewStatus>() === "Reviewed" ? "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]"}`}>{getValue<ReviewStatus>()}</span> },
+    { id: "doctor", header: "Doctor", cell: ({ row }) => <span className="min-w-44 text-sm font-bold">{row.original.submittedBy.fullName}</span> },
+    { accessorKey: "status", header: "Status", cell: ({ getValue }) => <span className={`clinical-badge ${statusClass(getValue<AnalysisStatus>())}`}><span className="size-1.5 rounded-full bg-current" />{getValue<AnalysisStatus>().replaceAll("_", " ")}</span> },
+    { id: "result", header: "Read-only result", cell: ({ row }) => <div className="min-w-48"><p className="text-sm font-extrabold">{row.original.result?.result ?? "Not available"}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{row.original.result ? `${(row.original.result.confidence * 100).toFixed(1)}% confidence` : "Processing required"}</p></div> },
+    { id: "reviewStatus", header: "Doctor review", cell: ({ row }) => <span className={`clinical-badge ${row.original.feedbackStatus === FeedbackAdminStatus.REVIEWED ? "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]" : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]"}`}>{row.original.feedbackStatus ?? "PENDING"}</span> },
     { accessorKey: "completedAt", header: "Completed", cell: ({ getValue }) => { const value = getValue<string | null>(); return <span className="whitespace-nowrap text-sm text-[hsl(var(--muted-foreground))]">{value ? new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—"}</span>; } },
     { id: "view", header: "", enableSorting: false, cell: ({ row }) => <Link href={`/analyses/${row.original.id}`} className="clinical-button clinical-button-ghost size-9 min-h-9 p-0" aria-label={`View ${row.original.id}`}><FiArrowRight /></Link> },
   ], []);
@@ -113,7 +84,7 @@ export default function AnalysesPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {(["Queued", "Processing", "Completed", "Failed"] as AnalysisStatus[]).map((item) => (
+        {Object.values(AnalysisStatus).map((item) => (
           <button key={item} type="button" onClick={() => setStatus(status === item ? "all" : item)} className={`clinical-card p-4 text-left transition hover:-translate-y-0.5 ${status === item ? "ring-2 ring-[hsl(var(--ring))]" : ""}`}>
             <p className="text-2xl font-extrabold">{query.data?.filter((entry) => entry.status === item).length ?? 0}</p>
             <p className="mt-1 text-xs font-bold text-[hsl(var(--muted-foreground))]">{item}</p>
@@ -128,10 +99,10 @@ export default function AnalysesPage() {
             <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search analysis, case, patient, doctor, or result" aria-label="Search analyses" />
           </div>
           <select value={status} onChange={(event) => setStatus(event.target.value as "all" | AnalysisStatus)} className="clinical-input lg:w-44" aria-label="Filter analysis status">
-            <option value="all">All statuses</option><option value="Queued">Queued</option><option value="Processing">Processing</option><option value="Completed">Completed</option><option value="Failed">Failed</option>
+            <option value="all">All statuses</option>{Object.values(AnalysisStatus).map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
-          <select value={review} onChange={(event) => setReview(event.target.value as "all" | ReviewStatus)} className="clinical-input lg:w-44" aria-label="Filter review status">
-            <option value="all">All reviews</option><option value="Pending">Pending</option><option value="Reviewed">Reviewed</option>
+          <select value={review} onChange={(event) => setReview(event.target.value as "all" | FeedbackAdminStatus)} className="clinical-input lg:w-44" aria-label="Filter review status">
+            <option value="all">All reviews</option>{Object.values(FeedbackAdminStatus).map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           <button type="button" onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary size-11 shrink-0 p-0" aria-label="Refresh analyses"><FiRefreshCw /></button>
         </div>

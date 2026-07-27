@@ -133,7 +133,7 @@ export function CaseOverview({ caseId }: CaseOverviewProps) {
                 </span>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Patient ID {caseDetails.patientIdentifier} · Submitted {formatDate(caseDetails.submittedAt)}
+                Case reference {caseDetails.caseReference} · Submitted {formatDate(caseDetails.submittedAt)}
               </p>
             </div>
           </div>

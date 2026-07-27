@@ -1,7 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 import CountUp from "react-countup";
@@ -29,6 +28,7 @@ import {
   FiTrendingUp,
   FiUsers,
 } from "react-icons/fi";
+import { apiClient } from "@/lib/api/api-client";
 
 type Range = "7d" | "30d" | "90d";
 
@@ -144,18 +144,12 @@ const metricCards = [
 const pieColors = ["hsl(var(--chart-2))", "hsl(var(--chart-4))", "hsl(var(--chart-3))"];
 
 async function getDashboardData(range: Range): Promise<DashboardData> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) return new Promise((resolve) => window.setTimeout(() => resolve(demoByRange[range]), 450));
-  const response = await axios.get<DashboardData>(`${apiBase}/api/v1/admin/dashboard`, {
-    params: { range },
-    withCredentials: true,
-  });
+  const response = await apiClient.get<DashboardData>("/admin/dashboard", { params: { period: range } });
   return response.data;
 }
 
 export default function DashboardPage() {
   const [range, setRange] = useState<Range>("30d");
-  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["dashboard", range],
     queryFn: () => getDashboardData(range),
@@ -195,8 +189,8 @@ export default function DashboardPage() {
             <option value="30d">Last 30 days</option>
             <option value="90d">Last 90 days</option>
           </select>
-          <button type="button" onClick={() => void queryClient.invalidateQueries({ queryKey: ["dashboard", range] })} className="clinical-button clinical-button-secondary size-11 p-0" aria-label="Refresh dashboard" title="Refresh dashboard">
-            <FiRefreshCw aria-hidden="true" />
+          <button type="button" disabled={query.isFetching} onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary size-11 p-0" aria-label="Refresh dashboard" title="Refresh dashboard">
+            <FiRefreshCw className={query.isFetching ? "animate-spin" : undefined} aria-hidden="true" />
           </button>
         </div>
       </section>

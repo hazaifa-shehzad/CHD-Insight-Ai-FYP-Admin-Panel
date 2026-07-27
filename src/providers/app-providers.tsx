@@ -7,6 +7,7 @@ import { IconContext } from "react-icons";
 import { Toaster } from "sonner";
 
 import { createQueryClient } from "@/lib/query/query-client";
+import { MockServiceProvider } from "@/mocks/mock-service-provider";
 
 const iconContext = {
   className: "shrink-0",
@@ -25,6 +26,7 @@ export function AppProviders({ children }: PropsWithChildren): React.JSX.Element
         disableTransitionOnChange
       >
         <QueryClientProvider client={queryClient}>
+          <MockServiceProvider>
           {children}
           <Toaster
             position="top-right"
@@ -39,6 +41,7 @@ export function AppProviders({ children }: PropsWithChildren): React.JSX.Element
               },
             }}
           />
+          </MockServiceProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </IconContext.Provider>

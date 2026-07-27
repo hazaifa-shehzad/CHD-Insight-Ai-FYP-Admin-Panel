@@ -18,7 +18,7 @@ export interface AnalysisDoctorSummary {
 export interface AnalysisCaseSummary {
   id: string;
   referenceCode: string;
-  patientIdentifier: string;
+  caseReference: string;
 }
 
 export interface AnalysisResult {
@@ -53,7 +53,6 @@ export interface AdminAnalysisListItem {
 
 export interface AdminAnalysisDetails extends AdminAnalysisListItem {
   result?: AnalysisResult | null;
-  reportAvailable: boolean;
   inputSummary: {
     clinicalFeatureCount: number;
     ultrasoundImageCount: number;

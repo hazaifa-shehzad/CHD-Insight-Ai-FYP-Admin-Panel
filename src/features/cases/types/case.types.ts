@@ -27,7 +27,7 @@ export interface CaseAnalysisSummary {
 export interface AdminCaseListItem {
   id: string;
   referenceCode: string;
-  patientIdentifier: string;
+  caseReference: string;
   doctor: CaseDoctorSummary;
   status: CaseStatus;
   priority: CasePriority;

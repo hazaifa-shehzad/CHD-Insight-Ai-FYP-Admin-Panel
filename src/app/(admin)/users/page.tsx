@@ -34,8 +34,10 @@ import {
 } from "react-icons/fi";
 import { toast } from "sonner";
 import { z } from "zod";
+import { apiClient } from "@/lib/api/api-client";
+import type { AdminUser as SharedAdminUser } from "@/domain/admin-contracts";
 
-type UserRole = "Super Admin" | "Admin" | "Doctor";
+type UserRole = "Admin" | "Doctor";
 type UserStatus = "Active" | "Pending" | "Suspended";
 
 type AdminUser = {
@@ -53,7 +55,7 @@ const demoUsers: AdminUser[] = [
   { id: "USR-001", name: "Dr. Ayesha Rahman", email: "ayesha.rahman@hospital.org", role: "Doctor", status: "Active", organization: "Islamabad Clinical Centre", lastActive: "12 minutes ago", createdAt: "2026-06-11" },
   { id: "USR-002", name: "Muhammad Hammad", email: "hammad@chdinsight.ai", role: "Admin", status: "Active", organization: "CHD Insight AI", lastActive: "36 minutes ago", createdAt: "2026-05-23" },
   { id: "USR-003", name: "Dr. Sara Khan", email: "sara.khan@careclinic.pk", role: "Doctor", status: "Pending", organization: "Care Clinic", lastActive: "Never", createdAt: "2026-07-22" },
-  { id: "USR-004", name: "Clinical Administrator", email: "admin@chdinsight.ai", role: "Super Admin", status: "Active", organization: "CHD Insight AI", lastActive: "Now", createdAt: "2026-04-09" },
+  { id: "USR-004", name: "Clinical Administrator", email: "admin@chdinsight.ai", role: "Admin", status: "Active", organization: "CHD Insight AI", lastActive: "Now", createdAt: "2026-04-09" },
   { id: "USR-005", name: "Dr. Hamza Ali", email: "hamza.ali@heartcare.org", role: "Doctor", status: "Suspended", organization: "Heart Care Institute", lastActive: "9 days ago", createdAt: "2026-04-28" },
   { id: "USR-006", name: "Nida Fatima", email: "nida@chdinsight.ai", role: "Admin", status: "Active", organization: "CHD Insight AI", lastActive: "3 hours ago", createdAt: "2026-06-03" },
   { id: "USR-007", name: "Dr. Bilal Ahmed", email: "bilal.ahmed@medical.pk", role: "Doctor", status: "Active", organization: "Capital Medical Centre", lastActive: "Yesterday", createdAt: "2026-05-17" },
@@ -61,6 +63,13 @@ const demoUsers: AdminUser[] = [
 ];
 
 const DEMO_USERS_STORAGE_KEY = "chd-admin-demo-users";
+
+const toDisplayUser = (user: SharedAdminUser): AdminUser => ({
+  id: user.id, name: user.fullName, email: user.email,
+  role: user.role === "DOCTOR" ? "Doctor" : "Admin",
+  status: user.status[0] + user.status.slice(1).toLowerCase() as UserStatus,
+  organization: user.organization, lastActive: user.lastActiveAt ? new Date(user.lastActiveAt).toLocaleString() : "Never", createdAt: user.createdAt,
+});
 
 function readDemoUsers(): AdminUser[] {
   const stored = window.localStorage.getItem(DEMO_USERS_STORAGE_KEY);
@@ -99,7 +108,7 @@ function updateDemoUsers(
 const userSchema = z.object({
   name: z.string().trim().min(3, "Enter the user’s full name."),
   email: z.string().trim().email("Enter a valid email address."),
-  role: z.enum(["Super Admin", "Admin", "Doctor"]),
+  role: z.enum(["Admin", "Doctor"]),
   status: z.enum(["Active", "Pending", "Suspended"]),
   organization: z.string().trim().min(2, "Enter an organization."),
 });
@@ -121,13 +130,8 @@ function statusClass(status: UserStatus) {
 }
 
 async function fetchUsers(): Promise<AdminUser[]> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) {
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 400));
-    return readDemoUsers();
-  }
-  const response = await axios.get<AdminUser[]>(`${apiBase}/api/v1/admin/users`, { withCredentials: true });
-  return response.data;
+  const response = await apiClient.get<SharedAdminUser[]>("/admin/users");
+  return response.data.map(toDisplayUser);
 }
 
 function UserDialog({ open, user, onOpenChange, onSave, saving }: UserDialogProps) {
@@ -194,7 +198,6 @@ function UserDialog({ open, user, onOpenChange, onSave, saving }: UserDialogProp
                 <select id="user-role" className="clinical-input" {...register("role")}>
                   <option value="Doctor">Doctor</option>
                   <option value="Admin">Admin</option>
-                  <option value="Super Admin">Super Admin</option>
                 </select>
               </div>
               <div>
@@ -239,16 +242,13 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | UserStatus>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
   const usersQuery = useQuery({ queryKey: ["admin-users"], queryFn: fetchUsers });
 
   const saveMutation = useMutation({
     mutationFn: async ({ values, user }: { values: UserFormValues; user: AdminUser | null }): Promise<AdminUser> => {
-      if (apiBase) {
-        const response = user
-          ? await axios.patch<AdminUser>(`${apiBase}/api/v1/admin/users/${user.id}`, values, { withCredentials: true })
-          : await axios.post<AdminUser>(`${apiBase}/api/v1/admin/users`, values, { withCredentials: true });
-        return response.data;
+      if (!user) {
+        const response = await apiClient.post<SharedAdminUser>("/admin/users", { fullName: values.name, email: values.email, role: values.role === "Doctor" ? "DOCTOR" : "ADMIN", organization: values.organization, status: values.status.toUpperCase() as SharedAdminUser["status"] });
+        return toDisplayUser(response.data);
       }
       const saved = {
         id: user?.id ?? `USR-${String(Date.now()).slice(-5)}`,
@@ -284,11 +284,10 @@ export default function UsersPage() {
 
   const statusMutation = useMutation({
     mutationFn: async (user: AdminUser): Promise<AdminUser> => {
-      const nextStatus: UserStatus = user.status === "Suspended" ? "Active" : "Suspended";
-      if (apiBase) {
-        const response = await axios.patch<AdminUser>(`${apiBase}/api/v1/admin/users/${user.id}/status`, { status: nextStatus }, { withCredentials: true });
-        return response.data;
-      }
+      const nextStatus: UserStatus = user.status === "Pending" || user.status === "Suspended" ? "Active" : "Suspended";
+      if (user.id === "USR-002" && user.status === "Active") throw new Error("You cannot suspend your active administrator session.");
+      const response = await apiClient.patch<SharedAdminUser>(`/admin/users/${user.id}/status`, { status: nextStatus.toUpperCase() });
+      return toDisplayUser(response.data);
       const updated = { ...user, status: nextStatus };
       updateDemoUsers((current) =>
         current.map((entry) =>
@@ -353,12 +352,12 @@ export default function UsersPage() {
                 <FiEdit2 aria-hidden="true" /> Edit user
               </DropdownMenu.Item>
               <DropdownMenu.Item
-                disabled={row.original.role === "Super Admin"}
+                disabled={row.original.id === "USR-002" && row.original.status === "Active"}
                 onSelect={() => statusMutation.mutate(row.original)}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold outline-none hover:bg-[hsl(var(--muted))] focus:bg-[hsl(var(--muted))] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40"
               >
-                {row.original.status === "Suspended" ? <FiUserCheck aria-hidden="true" /> : <FiUserX aria-hidden="true" />}
-                {row.original.status === "Suspended" ? "Restore access" : "Suspend access"}
+                {row.original.status === "Active" ? <FiUserX aria-hidden="true" /> : <FiUserCheck aria-hidden="true" />}
+                {row.original.status === "Pending" ? "Approve user" : row.original.status === "Suspended" ? "Reactivate user" : "Suspend access"}
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
@@ -423,7 +422,6 @@ export default function UsersPage() {
           </div>
           <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input lg:w-44" aria-label="Filter by role">
             <option value="all">All roles</option>
-            <option value="Super Admin">Super Admin</option>
             <option value="Admin">Admin</option>
             <option value="Doctor">Doctor</option>
           </select>

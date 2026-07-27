@@ -100,7 +100,7 @@ export function CasesTable({ onSelectCase }: CasesTableProps) {
           <div>
             <p className="font-medium text-foreground">{row.original.referenceCode}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {row.original.patientIdentifier}
+              {row.original.caseReference}
             </p>
           </div>
         ),

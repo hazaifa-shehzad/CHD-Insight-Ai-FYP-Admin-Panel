@@ -9,7 +9,8 @@
   --muted-foreground: 215 16% 46%;
   --border: 214 26% 88%;
   --input: 214 26% 88%;
-  --primary: 190 79% 32%;
+  /* Logo blue: rgb(2, 128, 156) */
+  --primary: 190.9091 97.4684% 31.3725%;
   --primary-foreground: 0 0% 100%;
   --secondary: 205 73% 94%;
   --secondary-foreground: 196 80% 23%;
@@ -21,11 +22,11 @@
   --success: 158 64% 38%;
   --success-foreground: 0 0% 100%;
   --overlay: 218 45% 5%;
-  --ring: 190 79% 32%;
+  --ring: 190.9091 97.4684% 31.3725%;
   --sidebar: 215 42% 15%;
   --sidebar-foreground: 210 30% 96%;
   --sidebar-muted: 215 30% 24%;
-  --chart-1: 190 79% 32%;
+  --chart-1: 190.9091 97.4684% 31.3725%;
   --chart-2: 159 60% 41%;
   --chart-3: 215 78% 57%;
   --chart-4: 38 92% 50%;
@@ -42,7 +43,7 @@
   --muted-foreground: 215 17% 67%;
   --border: 216 24% 23%;
   --input: 216 24% 23%;
-  --primary: 184 69% 46%;
+  --primary: 190.9091 97.4684% 31.3725%;
   --primary-foreground: 217 39% 9%;
   --secondary: 198 31% 19%;
   --secondary-foreground: 184 65% 79%;
@@ -54,11 +55,11 @@
   --success: 158 64% 47%;
   --success-foreground: 217 39% 9%;
   --overlay: 218 45% 5%;
-  --ring: 184 69% 46%;
+  --ring: 190.9091 97.4684% 31.3725%;
   --sidebar: 218 44% 8%;
   --sidebar-foreground: 210 30% 96%;
   --sidebar-muted: 216 31% 16%;
-  --chart-1: 184 69% 46%;
+  --chart-1: 190.9091 97.4684% 31.3725%;
   --chart-2: 158 64% 47%;
   --chart-3: 215 86% 65%;
   --chart-4: 42 96% 56%;

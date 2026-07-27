@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import {
   FiActivity,
   FiAlertCircle,
@@ -14,6 +13,8 @@ import {
   FiRefreshCw,
   FiShield,
 } from "react-icons/fi";
+import { apiClient } from "@/lib/api/api-client";
+import type { ModelMetadata } from "@/domain/admin-contracts";
 
 type ModelInfo = {
   name: string;
@@ -31,17 +32,13 @@ type ModelInfo = {
 
 const demoModel: ModelInfo = {
   name: "CHD Insight Multimodal Classifier",
-  version: "MVP-1.0.0",
+  version: "cardium-26-v0-provisional",
   status: "Available",
-  task: "Prenatal CHD screening support using ultrasound and structured clinical inputs",
+  task: "Prenatal CHD decision-support screening using validated ultrasound images and structured clinical inputs.",
   modalities: ["Prenatal ultrasound", "Structured clinical data"],
   supportedClasses: [
+    "CHD",
     "Non-CHD",
-    "Atrial Septal Defect",
-    "Ventricular Septal Defect",
-    "Tetralogy of Fallot",
-    "Transposition of the Great Arteries",
-    "Coarctation of the Aorta",
   ],
   architecture: [
     { component: "Image encoder", purpose: "Extracts visual features from validated prenatal ultrasound frames." },
@@ -51,10 +48,10 @@ const demoModel: ModelInfo = {
     { component: "Explainability layer", purpose: "Generates image and clinical contribution summaries for review." },
   ],
   validation: [
-    { label: "Validation AUC", value: "0.91" },
-    { label: "Sensitivity", value: "0.87" },
-    { label: "Specificity", value: "0.89" },
-    { label: "Evaluation protocol", value: "Patient-level held-out folds" },
+    { label: "Demonstration AUC", value: "Demonstration value" },
+    { label: "Demonstration sensitivity", value: "Demonstration value" },
+    { label: "Demonstration specificity", value: "Demonstration value" },
+    { label: "Metadata mode", value: "Demonstration model" },
   ],
   lastSyncedAt: "2026-07-23T19:48:00+05:00",
   serviceEndpoint: "Connected through the configured FastAPI AI service",
@@ -66,10 +63,19 @@ const demoModel: ModelInfo = {
 };
 
 async function fetchModelInfo(): Promise<ModelInfo> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) return new Promise((resolve) => window.setTimeout(() => resolve(demoModel), 360));
-  const response = await axios.get<ModelInfo>(`${apiBase}/api/v1/admin/ai-model`, { withCredentials: true });
-  return response.data;
+  const response = await apiClient.get<ModelMetadata>("/admin/ai-model");
+  const metadata = response.data;
+  return {
+    ...demoModel,
+    name: metadata.name,
+    version: metadata.version,
+    status: metadata.status === "AVAILABLE" ? "Available" : metadata.status === "MAINTENANCE" ? "Maintenance" : "Unavailable",
+    task: metadata.task,
+    modalities: metadata.modalities.map((item) => item === "ULTRASOUND" ? "Validated ultrasound images" : "Structured clinical inputs"),
+    supportedClasses: metadata.supportedResults.map((item) => item === "NON_CHD" ? "Non-CHD" : "CHD"),
+    lastSyncedAt: metadata.lastSyncedAt,
+    limitations: [...metadata.limitations, "Demonstration clinical preprocessing and image preprocessing are shown until approved model metadata is connected."],
+  };
 }
 
 export default function AiModelPage() {
@@ -91,7 +97,7 @@ export default function AiModelPage() {
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">AI model information</h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[hsl(var(--muted-foreground))]">View the active MVP model configuration and validation summary. Training, deployment, datasets, and prediction editing are intentionally unavailable.</p>
         </div>
-        <button type="button" onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary"><FiRefreshCw /> Refresh metadata</button>
+        <button type="button" disabled={query.isFetching} onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary"><FiRefreshCw className={query.isFetching ? "animate-spin" : undefined} /> Refresh metadata</button>
       </section>
 
       <section className="clinical-card overflow-hidden">

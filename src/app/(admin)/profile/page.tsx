@@ -9,6 +9,8 @@ import { useForm } from "react-hook-form";
 import { FiAlertCircle, FiLock, FiMail, FiPhone, FiRefreshCw, FiSave, FiShield, FiUser } from "react-icons/fi";
 import { toast } from "sonner";
 import { z } from "zod";
+import { apiClient } from "@/lib/api/api-client";
+import type { AdminUser as SharedAdminUser } from "@/domain/admin-contracts";
 
 type AdminProfile = {
   name: string;
@@ -49,13 +51,10 @@ const demoProfile: AdminProfile = {
 };
 
 async function fetchProfile(): Promise<AdminProfile> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) {
-    const stored = localStorage.getItem("chd-admin-profile");
-    return stored ? JSON.parse(stored) as AdminProfile : demoProfile;
-  }
-  const response = await axios.get<AdminProfile>(`${apiBase}/api/v1/admin/profile`, { withCredentials: true });
-  return response.data;
+  const response = await apiClient.get<SharedAdminUser[]>("/admin/users");
+  const account = response.data.find((user) => user.id === "USR-002" && user.role === "ADMIN");
+  if (!account) throw new Error("Authenticated administrator account is unavailable.");
+  return { name: account.fullName, email: account.email, role: "ADMIN", jobTitle: "Platform Administrator", phone: "", timezone: "Asia/Karachi", organization: account.organization };
 }
 
 export default function ProfilePage() {

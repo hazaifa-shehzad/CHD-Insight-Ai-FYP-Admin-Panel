@@ -33,6 +33,8 @@ import { twMerge } from "tailwind-merge";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { useHasMounted } from "@/hooks/use-has-mounted";
+import { apiClient } from "@/lib/api/api-client";
+import type { AdminUser as SharedAdminUser } from "@/domain/admin-contracts";
 
 const navigation = [
   { href: "/dashboard", label: "Dashboard", icon: FiHome },
@@ -247,13 +249,10 @@ function AdminShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const sessionQuery = useQuery({
     queryKey: ["admin-session"],
     queryFn: async (): Promise<AdminSession> => {
-      if (apiBase) {
-        const response = await axios.get<AdminSession>(`${apiBase}/api/v1/admin/auth/session`, { withCredentials: true });
-        return response.data;
-      }
-      const stored = localStorage.getItem("chd-admin-session");
-      if (!stored) throw new Error("UNAUTHENTICATED");
-      return JSON.parse(stored) as AdminSession;
+      const response = await apiClient.get<SharedAdminUser[]>("/admin/users");
+      const account = response.data.find((user) => user.id === "USR-002" && user.role === "ADMIN");
+      if (!account) throw new Error("UNAUTHENTICATED");
+      return { name: account.fullName, email: account.email, role: account.role };
     },
     retry: false,
     staleTime: 5 * 60 * 1000,

@@ -25,11 +25,12 @@ import { cn } from "@/lib/utils/cn";
 import { formatRelativeTime } from "@/lib/utils/format-date";
 
 const notificationIcons: Record<NotificationType, React.ComponentType<{ className?: string }>> = {
-  CASE: MdOutlineMonitorHeart,
-  ANALYSIS: FiActivity,
-  FEEDBACK: FiMessageSquare,
-  SECURITY: FiShield,
-  SYSTEM: FiBell,
+  USER_APPROVAL_REQUIRED: FiShield,
+  ANALYSIS_FAILED: FiAlertCircle,
+  ANALYSIS_QUEUE_DELAY: FiActivity,
+  NEW_DOCTOR_FEEDBACK: FiMessageSquare,
+  IMPORTANT_CASE_STATUS_CHANGE: MdOutlineMonitorHeart,
+  MODEL_METADATA_UNAVAILABLE: FiBell,
 };
 
 type NotificationFilter = "all" | "unread";

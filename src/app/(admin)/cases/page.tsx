@@ -10,7 +10,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -23,43 +22,18 @@ import {
   FiRefreshCw,
   FiSearch,
 } from "react-icons/fi";
-
-type CaseStatus = "Submitted" | "Queued" | "Processing" | "Completed" | "Failed";
-
-type ClinicalCase = {
-  id: string;
-  patientCode: string;
-  doctor: string;
-  organization: string;
-  status: CaseStatus;
-  inputs: string;
-  submittedAt: string;
-  updatedAt: string;
-};
-
-const demoCases: ClinicalCase[] = [
-  { id: "CHD-2407-143", patientCode: "PT-8F31", doctor: "Dr. Ayesha Rahman", organization: "Islamabad Clinical Centre", status: "Processing", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T18:21:00+05:00", updatedAt: "2026-07-23T18:29:00+05:00" },
-  { id: "CHD-2407-142", patientCode: "PT-2B70", doctor: "Dr. Bilal Ahmed", organization: "Capital Medical Centre", status: "Completed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T17:40:00+05:00", updatedAt: "2026-07-23T17:47:00+05:00" },
-  { id: "CHD-2407-141", patientCode: "PT-6A14", doctor: "Dr. Ayesha Rahman", organization: "Islamabad Clinical Centre", status: "Queued", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T17:05:00+05:00", updatedAt: "2026-07-23T17:05:00+05:00" },
-  { id: "CHD-2407-140", patientCode: "PT-91D2", doctor: "Dr. Maryam Shah", organization: "Prenatal Diagnostics", status: "Submitted", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T16:44:00+05:00", updatedAt: "2026-07-23T16:44:00+05:00" },
-  { id: "CHD-2407-139", patientCode: "PT-4C83", doctor: "Dr. Hamza Ali", organization: "Heart Care Institute", status: "Completed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T14:11:00+05:00", updatedAt: "2026-07-23T14:18:00+05:00" },
-  { id: "CHD-2407-138", patientCode: "PT-A029", doctor: "Dr. Sara Khan", organization: "Care Clinic", status: "Failed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T13:52:00+05:00", updatedAt: "2026-07-23T13:54:00+05:00" },
-  { id: "CHD-2407-137", patientCode: "PT-5E11", doctor: "Dr. Bilal Ahmed", organization: "Capital Medical Centre", status: "Completed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-23T12:06:00+05:00", updatedAt: "2026-07-23T12:14:00+05:00" },
-  { id: "CHD-2407-136", patientCode: "PT-7D55", doctor: "Dr. Ayesha Rahman", organization: "Islamabad Clinical Centre", status: "Completed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-22T18:40:00+05:00", updatedAt: "2026-07-22T18:47:00+05:00" },
-  { id: "CHD-2407-135", patientCode: "PT-0F42", doctor: "Dr. Bilal Ahmed", organization: "Capital Medical Centre", status: "Completed", inputs: "Ultrasound + clinical", submittedAt: "2026-07-22T17:12:00+05:00", updatedAt: "2026-07-22T17:20:00+05:00" },
-];
+import { CaseStatus, type MonitoredCase } from "@/domain/admin-contracts";
+import { apiClient } from "@/lib/api/api-client";
 
 function statusClass(status: CaseStatus) {
-  if (status === "Completed") return "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]";
-  if (status === "Failed") return "bg-[hsl(var(--destructive)/0.1)] text-[hsl(var(--destructive))]";
-  if (status === "Processing") return "bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]";
+  if (status === CaseStatus.COMPLETED) return "bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]";
+  if (status === CaseStatus.FAILED) return "bg-[hsl(var(--destructive)/0.1)] text-[hsl(var(--destructive))]";
+  if (status === CaseStatus.PROCESSING) return "bg-[hsl(var(--secondary))] text-[hsl(var(--secondary-foreground))]";
   return "bg-[hsl(var(--warning)/0.14)] text-[hsl(var(--warning))]";
 }
 
-async function fetchCases(): Promise<ClinicalCase[]> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
-  if (!apiBase) return new Promise((resolve) => window.setTimeout(() => resolve(demoCases), 420));
-  const response = await axios.get<ClinicalCase[]>(`${apiBase}/api/v1/admin/cases`, { withCredentials: true });
+async function fetchCases(): Promise<MonitoredCase[]> {
+  const response = await apiClient.get<MonitoredCase[]>("/admin/cases");
   return response.data;
 }
 
@@ -72,17 +46,16 @@ export default function CasesPage() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return (query.data ?? []).filter((item) => {
-      const matchesSearch = !term || [item.id, item.patientCode, item.doctor, item.organization].some((value) => value.toLowerCase().includes(term));
+      const matchesSearch = !term || [item.id, item.submittedBy.fullName, item.submittedBy.organization].some((value) => value.toLowerCase().includes(term));
       return matchesSearch && (status === "all" || item.status === status);
     });
   }, [query.data, search, status]);
 
-  const columns = useMemo<ColumnDef<ClinicalCase>[]>(() => [
+  const columns = useMemo<ColumnDef<MonitoredCase>[]>(() => [
     { accessorKey: "id", header: "Case ID", cell: ({ row }) => <Link href={`/cases/${row.original.id}`} className="font-extrabold text-[hsl(var(--primary))] hover:underline">{row.original.id}</Link> },
-    { accessorKey: "patientCode", header: "Patient code", cell: ({ getValue }) => <span className="font-mono text-xs font-bold">{getValue<string>()}</span> },
-    { accessorKey: "doctor", header: "Submitted by", cell: ({ row }) => <div className="min-w-52"><p className="text-sm font-extrabold">{row.original.doctor}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{row.original.organization}</p></div> },
-    { accessorKey: "inputs", header: "Inputs", cell: ({ getValue }) => <span className="text-sm text-[hsl(var(--muted-foreground))]">{getValue<string>()}</span> },
-    { accessorKey: "status", header: "Status", cell: ({ getValue }) => <span className={`clinical-badge ${statusClass(getValue<CaseStatus>())}`}><span className="size-1.5 rounded-full bg-current" />{getValue<CaseStatus>()}</span> },
+    { id: "submittedBy", header: "Submitted by", cell: ({ row }) => <div className="min-w-52"><p className="text-sm font-extrabold">{row.original.submittedBy.fullName}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{row.original.submittedBy.organization}</p></div> },
+    { id: "inputs", header: "Inputs", cell: ({ row }) => <span className="text-sm text-[hsl(var(--muted-foreground))]">Ultrasound + clinical</span> },
+    { accessorKey: "status", header: "Status", cell: ({ getValue }) => <span className={`clinical-badge ${statusClass(getValue<CaseStatus>())}`}><span className="size-1.5 rounded-full bg-current" />{getValue<CaseStatus>().replaceAll("_", " ")}</span> },
     { accessorKey: "submittedAt", header: "Submitted", cell: ({ getValue }) => <span className="whitespace-nowrap text-sm text-[hsl(var(--muted-foreground))]">{new Date(getValue<string>()).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span> },
     { id: "view", header: "", enableSorting: false, cell: ({ row }) => <Link href={`/cases/${row.original.id}`} className="clinical-button clinical-button-ghost size-9 min-h-9 p-0" aria-label={`View ${row.original.id}`}><FiArrowRight aria-hidden="true" /></Link> },
   ], []);
@@ -109,7 +82,7 @@ export default function CasesPage() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {(["Submitted", "Queued", "Processing", "Completed", "Failed"] as CaseStatus[]).map((item) => (
+        {Object.values(CaseStatus).map((item) => (
           <button key={item} type="button" onClick={() => setStatus(status === item ? "all" : item)} className={`clinical-card p-4 text-left transition hover:-translate-y-0.5 ${status === item ? "ring-2 ring-[hsl(var(--ring))]" : ""}`}>
             <p className="text-2xl font-extrabold">{query.data?.filter((entry) => entry.status === item).length ?? 0}</p>
             <p className="mt-1 text-xs font-bold text-[hsl(var(--muted-foreground))]">{item}</p>
@@ -125,11 +98,7 @@ export default function CasesPage() {
           </div>
           <select value={status} onChange={(event) => setStatus(event.target.value as "all" | CaseStatus)} className="clinical-input md:w-48" aria-label="Filter case status">
             <option value="all">All statuses</option>
-            <option value="Submitted">Submitted</option>
-            <option value="Queued">Queued</option>
-            <option value="Processing">Processing</option>
-            <option value="Completed">Completed</option>
-            <option value="Failed">Failed</option>
+            {Object.values(CaseStatus).map((item) => <option key={item} value={item}>{item.replaceAll("_", " ")}</option>)}
           </select>
           <button type="button" onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary size-11 shrink-0 p-0" aria-label="Refresh cases"><FiRefreshCw aria-hidden="true" /></button>
         </div>

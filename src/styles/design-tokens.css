@@ -6,7 +6,8 @@
   --card-foreground: 216 35% 15%;
   --popover: 0 0% 100%;
   --popover-foreground: 216 35% 15%;
-  --primary: 184 70% 31%;
+  /* Logo blue: rgb(2, 128, 156) */
+  --primary: 190.9091 97.4684% 31.3725%;
   --primary-foreground: 0 0% 100%;
   --secondary: 191 40% 93%;
   --secondary-foreground: 186 68% 22%;
@@ -22,8 +23,8 @@
   --success-foreground: 0 0% 100%;
   --border: 214 27% 88%;
   --input: 214 27% 84%;
-  --ring: 184 70% 31%;
-  --chart-1: 184 70% 31%;
+  --ring: 190.9091 97.4684% 31.3725%;
+  --chart-1: 190.9091 97.4684% 31.3725%;
   --chart-2: 204 76% 48%;
   --chart-3: 153 60% 37%;
   --chart-4: 38 92% 50%;
@@ -40,7 +41,7 @@
   --card-foreground: 210 35% 96%;
   --popover: 216 32% 12%;
   --popover-foreground: 210 35% 96%;
-  --primary: 181 66% 48%;
+  --primary: 190.9091 97.4684% 31.3725%;
   --primary-foreground: 216 39% 9%;
   --secondary: 190 34% 18%;
   --secondary-foreground: 181 66% 82%;
@@ -56,8 +57,8 @@
   --success-foreground: 216 39% 9%;
   --border: 215 24% 22%;
   --input: 215 24% 25%;
-  --ring: 181 66% 48%;
-  --chart-1: 181 66% 48%;
+  --ring: 190.9091 97.4684% 31.3725%;
+  --chart-1: 190.9091 97.4684% 31.3725%;
   --chart-2: 204 78% 62%;
   --chart-3: 153 56% 48%;
   --chart-4: 38 88% 55%;
