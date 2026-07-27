@@ -244,8 +244,8 @@ export default function DashboardPage() {
                 <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
                 <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
                 <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "12px", color: "hsl(var(--foreground))" }} />
-                <Area type="monotone" dataKey="cases" stroke="hsl(var(--chart-1))" fill="url(#casesGradient)" strokeWidth={2.5} />
-                <Area type="monotone" dataKey="analyses" stroke="hsl(var(--chart-2))" fill="url(#analysisGradient)" strokeWidth={2.5} />
+                <Area type="monotone" dataKey="cases" stroke="hsl(var(--chart-1))" fill="url(#casesGradient)" strokeWidth={2.5} dot={{ r: 3, strokeWidth: 2, fill: "hsl(var(--card))" }} activeDot={{ r: 5 }} />
+                <Area type="monotone" dataKey="analyses" stroke="hsl(var(--chart-2))" fill="url(#analysisGradient)" strokeWidth={2.5} dot={{ r: 3, strokeWidth: 2, fill: "hsl(var(--card))" }} activeDot={{ r: 5 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

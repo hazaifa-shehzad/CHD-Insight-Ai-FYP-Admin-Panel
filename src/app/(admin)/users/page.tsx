@@ -415,17 +415,17 @@ export default function UsersPage() {
       </section>
 
       <section className="clinical-card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] p-4 lg:flex-row lg:items-center">
-          <div className="relative min-w-0 flex-1 lg:max-w-md">
+        <div className="grid gap-3 border-b border-[hsl(var(--border))] p-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
+          <div className="relative min-w-0">
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search name, email, ID, or organization" aria-label="Search users" />
           </div>
-          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input appearance-auto bg-none pl-3 lg:w-44" aria-label="Filter by role">
+          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input relative z-10 w-full appearance-auto bg-[hsl(var(--background))] pl-3" aria-label="Filter by role">
             <option value="all">All roles</option>
             <option value="Admin">Admin</option>
             <option value="Doctor">Doctor</option>
           </select>
-          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | UserStatus)} className="clinical-input lg:w-44" aria-label="Filter by status">
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as "all" | UserStatus)} className="clinical-input w-full" aria-label="Filter by status">
             <option value="all">All statuses</option>
             <option value="Active">Active</option>
             <option value="Pending">Pending</option>
