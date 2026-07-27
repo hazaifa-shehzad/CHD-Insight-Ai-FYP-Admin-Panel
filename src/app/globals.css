@@ -271,3 +271,19 @@ textarea:focus-visible {
     linear-gradient(90deg, hsl(var(--border) / 0.38) 1px, transparent 1px);
   background-size: 32px 32px;
 }
+
+@media (min-width: 768px) {
+  section.clinical-card:has(input[aria-label="Search feedback"]) > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  section.clinical-card:has(input[aria-label="Search feedback"]) > div:first-child > div {
+    min-width: 0;
+  }
+
+  section.clinical-card:has(input[aria-label="Search feedback"]) > div:first-child select {
+    width: 100%;
+  }
+}
