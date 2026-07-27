@@ -420,7 +420,7 @@ export default function UsersPage() {
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden="true" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search name, email, ID, or organization" aria-label="Search users" />
           </div>
-          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input lg:w-44" aria-label="Filter by role">
+          <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "all" | UserRole)} className="clinical-input appearance-auto bg-none pl-3 lg:w-44" aria-label="Filter by role">
             <option value="all">All roles</option>
             <option value="Admin">Admin</option>
             <option value="Doctor">Doctor</option>
