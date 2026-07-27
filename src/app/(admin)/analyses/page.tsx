@@ -93,15 +93,15 @@ export default function AnalysesPage() {
       </section>
 
       <section className="clinical-card overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-[hsl(var(--border))] p-4 lg:flex-row lg:items-center">
-          <div className="relative min-w-0 flex-1 lg:max-w-lg">
+        <div className="grid gap-3 border-b border-[hsl(var(--border))] p-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
+          <div className="relative min-w-0">
             <FiSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} className="clinical-input clinical-input-icon-start" placeholder="Search analysis, case, patient, doctor, or result" aria-label="Search analyses" />
           </div>
-          <select value={status} onChange={(event) => setStatus(event.target.value as "all" | AnalysisStatus)} className="clinical-input lg:w-44" aria-label="Filter analysis status">
+          <select value={status} onChange={(event) => setStatus(event.target.value as "all" | AnalysisStatus)} className="clinical-input w-full" aria-label="Filter analysis status">
             <option value="all">All statuses</option>{Object.values(AnalysisStatus).map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
-          <select value={review} onChange={(event) => setReview(event.target.value as "all" | FeedbackAdminStatus)} className="clinical-input lg:w-44" aria-label="Filter review status">
+          <select value={review} onChange={(event) => setReview(event.target.value as "all" | FeedbackAdminStatus)} className="clinical-input w-full" aria-label="Filter review status">
             <option value="all">All reviews</option>{Object.values(FeedbackAdminStatus).map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
           <button type="button" onClick={() => void query.refetch()} className="clinical-button clinical-button-secondary size-11 shrink-0 p-0" aria-label="Refresh analyses"><FiRefreshCw /></button>
